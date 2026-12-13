@@ -1,0 +1,51 @@
+{
+  "id": 820982911946154508,
+  "admin_graphql_api_id": "gid://shopify/Order/820982911946154508",
+  "name": "#1001",
+  "order_number": 1001,
+  "created_at": "2026-12-10T09:15:00-05:00",
+  "updated_at": "2026-12-10T09:15:00-05:00",
+  "cancelled_at": null,
+  "currency": "COP",
+  "total_price": "159800.00",
+  "financial_status": "pending",
+  "payment_gateway_names": ["Pago Contra Entrega"],
+  "landing_site": "/products/masajeador-cervical?utm_source=facebook&utm_medium=paid&utm_campaign=120200000000001&utm_term=120200000000101&utm_content=120200000001001&fbclid=IwAR0abc123",
+  "referring_site": "https://l.facebook.com/",
+  "customer": {
+    "first_name": "Laura",
+    "last_name": "Gómez",
+    "phone": null
+  },
+  "shipping_address": {
+    "first_name": "Laura",
+    "last_name": "Gómez",
+    "name": "Laura Gómez",
+    "address1": "Calle 45 # 12-34",
+    "address2": "Apto 501",
+    "city": "Medellín",
+    "province": "Antioquia",
+    "country_code": "CO",
+    "phone": "300 123 4567"
+  },
+  "line_items": [
+    {
+      "id": 466157049,
+      "variant_id": 39072856,
+      "sku": "MASAJ-CERV-01",
+      "title": "Masajeador cervical portátil",
+      "variant_title": "Negro",
+      "quantity": 1,
+      "price": "89900.00"
+    },
+    {
+      "id": 466157050,
+      "variant_id": 39072857,
+      "sku": "COJIN-LUMB-01",
+      "title": "Cojín lumbar",
+      "variant_title": null,
+      "quantity": 1,
+      "price": "69900.00"
+    }
+  ]
+}

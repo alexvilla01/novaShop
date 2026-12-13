@@ -25,7 +25,14 @@ Monorepo: `frontend` (React 19 + Vite 8 + Tailwind v4) y `backend` (Spring Boot 
 - `deploy/docker-compose.yml` (postgres + backend + caddy web auto-HTTPS), Dockerfiles en backend/frontend, `deploy/.env.example`, `deploy/README.md` (pasos 1-6: provisión VPS, .env, DNS A, origen arranque, SSH secrets en gh, rollback).
 - `.github/workflows/deploy.yml` en `workflow_dispatch`; activar `push:[main]` cuando exista VPS + secrets SSH_*/PROJECT_DIR.
 
-## Última sesión (7 nov 2026)
+## Panel de control dropshipping (13 dic 2026, rama `feature/003-panel-control-dropshipping`, sin commit)
+- Spec Kit `specs/003-panel-control-dropshipping/`; constitución v1.1.0 (Colombia, COP; el panel nunca escribe en Shopify ni Meta).
+- Hecho T001–T037 (menos T005, que requiere datos reales, y T004 parcial): webhook Shopify con HMAC, sync de solo lectura, cola de confirmación por WhatsApp, despacho y reporte de rentabilidad (`/admin/confirmar`, `/admin/despacho`, `/admin/rentabilidad`). Migración `V3__panel_control.sql`.
+- Sin JDK en Windows: tests backend con `MSYS_NO_PATHCONV=1 docker run --rm -v "D:/dev/novaShop/backend:/app" -v novashop-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -B -o test`.
+- H2 2.4: pruebas JPA del módulo ops usan `@OpsJpaTest` (pool H2 con nombre); con la base embebida por defecto las CHECK de texto fallan con "database has been closed".
+- Playwright: las descargas de `<a download>` no se pueden simular con `page.route`.
+
+## Sesión anterior (7 nov 2026)
 - Rediseño dark conversion-first de la tienda pública: tokens Cosmic Slate + glassmorphism (`theme.css`), fuentes Space Grotesk/Inter, header sticky con búsqueda (`/?q=`), banner flash con countdown, grid 2/4 cols, tarjetas glass.
 - Landing de producto con `ProductLayout` (sin menú, ruta `/p/:slug` fuera de `PublicLayout`): carrusel, above-the-fold (stock, rating, H1, precio, CTA WhatsApp), beneficios, reseñas, cómo funciona y sticky CTA móvil.
 - Admin conserva tema claro vía scope `.theme-light`.
@@ -54,6 +61,7 @@ Skills activos (invocar con `/skill-name` o via Skill tool):
 - `/code-review`, `/security-review`, `/tdd`, `/accessibility`, `/docker-containerization`
 - `/tailwind-v4-shadcn`, `/java-springboot`, `/fastify-best-practices`, `/nodejs-backend-patterns`
 - `/git-commit`, `/git-workflow-and-versioning`, `/domain-driven-design`
+- Plugin `higgsfield@higgsfield` (marketplace `higgsfield-ai/skills`, declarado en `.claude/settings.json`): `/higgsfield:higgsfield-generate` (imágenes/video, Marketing Studio para anuncios), `higgsfield-product-photoshoot`, `higgsfield-marketplace-cards`, `higgsfield-brandkit`, etc. Requiere el CLI (`npm install -g @higgsfield/cli` + `higgsfield auth login`) y créditos de Higgsfield.
 
 Comandos slash del proyecto (`.claude/commands/`):
 - `/speckit.analyze`, `/speckit.checklist`, `/speckit.clarify`, `/speckit.constitution`

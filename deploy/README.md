@@ -69,6 +69,25 @@ gh secret set SSH_HOST ...; gh secret set SSH_USER ...; gh secret set SSH_KEY < 
 - Panel: `https://TU_DOMINIO/admin/login` con `NS_ADMIN_USER` + contraseña cuyo hash es `NS_ADMIN_PASSWORD_HASH`.
 - Para cambiarla: genera un hash nuevo, edita `NS_ADMIN_PASSWORD_HASH` en `deploy/.env` y `docker compose ... up -d backend` (recrea con nueva env).
 
+## 7. Panel de control: Shopify y Meta
+
+El panel (`/admin/confirmar`, `/admin/despacho`, `/admin/rentabilidad`) recibe los pedidos de la tienda Shopify. novaShop **solo lee** de Shopify y Meta; nunca crea, modifica ni pausa nada allí (constitución v1.1.0).
+
+1. **App de Shopify**: crea una app personalizada para tu tienda con un único permiso de Admin API: lectura de pedidos (`read_orders`). Copia:
+   - el token de acceso → `NS_SHOPIFY_ADMIN_TOKEN` (solo lo usa el botón "Sincronizar"),
+   - el secreto de la app (firma de webhooks) → `NS_SHOPIFY_WEBHOOK_SECRET`,
+   - el dominio `xxx.myshopify.com` → `NS_SHOPIFY_STORE`.
+2. **Webhooks** (formato JSON) hacia `https://TU_DOMINIO/api/webhooks/shopify/orders` para los temas `orders/create`, `orders/updated` y `orders/cancelled`. Las peticiones sin firma válida se rechazan con 401.
+3. **Parámetros de URL en los anuncios de Meta** (nivel anuncio → "Parámetros de URL"), para atribuir cada pedido a su campaña y anuncio:
+
+   ```
+   utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}
+   ```
+
+4. **Pago contra entrega**: con el primer pedido de prueba revisa en el panel si quedó como "contra entrega". Si no, añade el nombre exacto de la pasarela que muestra Shopify a `NS_SHOPIFY_COD_GATEWAYS`.
+
+**Datos personales (Ley 1581 de 2012)**: el panel guarda nombre, teléfono y dirección del cliente solo para gestionar el pedido; no se escriben en los logs. La política de tratamiento de datos de la tienda debe cubrir este uso.
+
 ## Rollback
 
 ```bash

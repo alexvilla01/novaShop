@@ -1,0 +1,38 @@
+{
+  "id": 820982911946154509,
+  "name": "#1002",
+  "order_number": 1002,
+  "created_at": "2026-12-10T11:40:00-05:00",
+  "updated_at": "2026-12-10T11:40:00-05:00",
+  "cancelled_at": null,
+  "currency": "COP",
+  "total_price": "89900.00",
+  "financial_status": "paid",
+  "payment_gateway_names": ["Mercado Pago"],
+  "landing_site": "/products/masajeador-cervical",
+  "customer": {
+    "first_name": "Andrés",
+    "last_name": "Rojas",
+    "phone": "+57 315 987 6543"
+  },
+  "shipping_address": {
+    "name": "Andrés Rojas",
+    "address1": "Carrera 7 # 80-10",
+    "address2": null,
+    "city": "Bogotá",
+    "province": "Bogotá D.C.",
+    "country_code": "CO",
+    "phone": null
+  },
+  "line_items": [
+    {
+      "id": 466157051,
+      "variant_id": 39072856,
+      "sku": "MASAJ-CERV-01",
+      "title": "Masajeador cervical portátil",
+      "variant_title": "Negro",
+      "quantity": 1,
+      "price": "89900.00"
+    }
+  ]
+}

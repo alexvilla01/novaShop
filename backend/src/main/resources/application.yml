@@ -15,6 +15,10 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 novashop:
   wa-phone: ${NS_WA_PHONE:5215500000000}
@@ -26,6 +30,18 @@ novashop:
   demo-seed: ${NS_DEMO_SEED:true}
   session-cookie-secure: ${NS_SESSION_COOKIE_SECURE:true}
   sms-wa-confirm: false
+  # Panel de control de dropshipping (feature 003)
+  ops:
+    timezone: ${NS_TIMEZONE:America/Bogota}
+    shopify:
+      store: ${NS_SHOPIFY_STORE:}
+      webhook-secret: ${NS_SHOPIFY_WEBHOOK_SECRET:}
+      admin-token: ${NS_SHOPIFY_ADMIN_TOKEN:}
+      api-version: ${NS_SHOPIFY_API_VERSION:2026-01}
+      cod-gateways: ${NS_SHOPIFY_COD_GATEWAYS:cash on delivery,contra entrega,pago contra entrega,cod}
+    confirm:
+      max-intentos: ${NS_CONFIRM_MAX_INTENTOS:3}
+      reintento-horas: ${NS_CONFIRM_REINTENTO_HORAS:4}
 
 server:
   port: 8080

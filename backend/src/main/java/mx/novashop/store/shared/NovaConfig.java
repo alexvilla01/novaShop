@@ -11,7 +11,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /** Config por entorno de novaShop (research R-008) y CORS limitado al frontend autorizado (R-012). */
 @Configuration
+@org.springframework.boot.context.properties.EnableConfigurationProperties(
+    mx.novashop.store.ops.shared.OpsProperties.class)
+@org.springframework.scheduling.annotation.EnableScheduling
 public class NovaConfig {
+
+    /** Reloj del panel en la zona horaria de operación (America/Bogota por defecto). */
+    @Bean
+    java.time.Clock opsClock(mx.novashop.store.ops.shared.OpsProperties opsProperties) {
+        return java.time.Clock.system(opsProperties.zoneId());
+    }
 
     @Value("${novashop.wa-phone}")
     private String waPhone;
