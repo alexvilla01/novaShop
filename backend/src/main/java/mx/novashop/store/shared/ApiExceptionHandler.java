@@ -86,7 +86,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> internal(Exception ex) {
-        LOGGER.error("Error interno en {}", ex.getMessage(), ex);
+        // Sin mensajes: los errores de base de datos pueden copiar nombre, teléfono o dirección (Ley 1581).
+        LOGGER.error("Error interno: {}", ex.getClass().getName(), LogSeguro.sinMensajes(ex));
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno", SERVICIO_INDISPONIBLE);
     }
 

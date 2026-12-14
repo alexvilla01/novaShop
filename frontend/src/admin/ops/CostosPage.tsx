@@ -75,7 +75,7 @@ function Productos({ onOk, onError }: { onOk: (m: string) => void; onError: (m: 
           reporte puede estar sobreestimada.
         </p>
       )}
-      <div className="overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
+      <div role="region" aria-label="Costos por producto" tabIndex={0} className="relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-black/5 text-xs uppercase text-nova-ink-muted">
             <tr>
@@ -308,7 +308,7 @@ function Parametros({ onOk, onError }: { onOk: (m: string) => void; onError: (m:
       </form>
 
       {datos && datos.historial.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
+        <div role="region" aria-label="Historial de parámetros" tabIndex={0} className="relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
           <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="px-4 pt-3 text-left font-semibold">Historial</caption>
             <thead className="border-b border-black/5 text-xs uppercase text-nova-ink-muted">

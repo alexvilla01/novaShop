@@ -195,7 +195,7 @@ function Resumen({ resumen }: { resumen: ResumenImportacion }) {
         {resumen.filasError > 0 && `, ${resumen.filasError} con error`}.
       </p>
       {resumen.problemas.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
+        <div role="region" aria-label="Filas para revisar" tabIndex={0} className="relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
           <table className="w-full min-w-[560px] text-left text-sm">
             <caption className="px-4 pt-3 text-left font-semibold">Filas para revisar</caption>
             <thead className="border-b border-black/5 text-xs uppercase text-nova-ink-muted">
@@ -223,7 +223,7 @@ function Resumen({ resumen }: { resumen: ResumenImportacion }) {
 
 function Historial({ items }: { items: Importacion[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
+    <div role="region" aria-label="Historial de importaciones" tabIndex={0} className="relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
       <table className="w-full min-w-[640px] text-left text-sm">
         <caption className="px-4 pt-3 text-left font-semibold">Historial</caption>
         <thead className="border-b border-black/5 text-xs uppercase text-nova-ink-muted">

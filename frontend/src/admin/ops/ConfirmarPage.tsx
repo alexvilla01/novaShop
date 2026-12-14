@@ -164,7 +164,7 @@ function TarjetaPedido({ pedido, onResuelto, onError }: TarjetaProps) {
           type="button"
           onClick={abrirWhatsapp}
           disabled={!pedido.telefonoValido || enviando}
-          className="rounded-full bg-[#128C4A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e6e3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-primary disabled:bg-neutral-400"
+          className="rounded-full bg-[#0e7a3e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0b5f30] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-primary disabled:bg-neutral-400"
         >
           Abrir WhatsApp
         </button>

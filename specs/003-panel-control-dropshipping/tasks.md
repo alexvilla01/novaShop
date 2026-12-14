@@ -207,12 +207,12 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T063 [P] Tarea programada de purga de `webhook_entrega.payload` con más de 30 días en `BE/ops/shopify/WebhookPurgeScheduler.java` (research R-010)
-- [ ] T064 [P] Revisión de logs: ningún `log.*` del módulo `ops` imprime nombre, teléfono ni dirección; documentar en `deploy/README.md` el tratamiento de datos (Ley 1581)
-- [ ] T065 [P] Prueba de acceso en `BT/ops/OpsAccessContractTest.java`: todas las rutas `/api/admin/ops/**` devuelven 401 sin sesión
-- [ ] T066 Auditoría de accesibilidad de las páginas `FE/admin/ops/*` con la skill `accessibility` (foco visible, tablas con encabezados, botones con texto, contraste del tema claro) y vista móvil a 375 px
-- [ ] T067 Ejecutar `quickstart.md` completo y los comandos de verificación (`./mvnw test`, `npm run test`, `npx playwright test`, `npm run build`); anotar resultados
-- [ ] T068 Actualizar `AGENTS.md` (estado, nuevas variables, rutas del panel) y ejecutar `graphify update .` si existe `graphify-out/`
+- [X] T063 [P] Tarea programada de purga de `webhook_entrega.payload` con más de 30 días en `BE/ops/shopify/WebhookPurgeScheduler.java` (research R-010) _(Nota: borra solo el cuerpo y conserva el id para seguir deduplicando; corre a las 3:30 Bogotá. Prueba: `WebhookPurgeTest`.)_
+- [X] T064 [P] Revisión de logs: ningún `log.*` del módulo `ops` imprime nombre, teléfono ni dirección; documentar en `deploy/README.md` el tratamiento de datos (Ley 1581) _(Nota: los logs del módulo no imprimían datos del cliente, pero el manejador global registraba el mensaje de errores inesperados, y Postgres copia la fila en los errores de restricción. Ahora se registran clase y traza sin mensajes (`LogSeguro`, prueba `LogSeguroTest`).)_
+- [X] T065 [P] Prueba de acceso en `BT/ops/OpsAccessContractTest.java`: todas las rutas `/api/admin/ops/**` devuelven 401 sin sesión _(Nota: recorre las rutas registradas en la aplicación real, así una ruta nueva queda cubierta sin tocar la prueba; también comprueba el 401 del webhook sin firma.)_
+- [X] T066 Auditoría de accesibilidad de las páginas `FE/admin/ops/*` con la skill `accessibility` (foco visible, tablas con encabezados, botones con texto, contraste del tema claro) y vista móvil a 375 px _(Nota: `tests/e2e/ops-a11y.spec.ts` revisa las 6 páginas a 375 px. Corregido: la página se desbordaba a lo ancho por etiquetas `sr-only` que escapaban de las tablas desplazables, foco poco visible, tablas desplazables no alcanzables con teclado, texto secundario y botón de WhatsApp por debajo de 4,5:1.)_
+- [ ] T067 Ejecutar `quickstart.md` completo y los comandos de verificación (`./mvnw test`, `npm run test`, `npx playwright test`, `npm run build`); anotar resultados _(Parcial, 13 dic 2026: comandos automáticos en verde, backend 96/96, Vitest 12/12, Playwright con API simulada 19/19 y build. Los escenarios manuales 1–6 y 8–11 tienen prueba automática equivalente; falta recorrerlos con backend y Postgres reales, y el 7 necesita una tienda de desarrollo de Shopify.)_
+- [X] T068 Actualizar `AGENTS.md` (estado, nuevas variables, rutas del panel) y ejecutar `graphify update .` si existe `graphify-out/` _(Nota: no existe `graphify-out/`, así que no aplica `graphify update`.)_
 
 ---
 

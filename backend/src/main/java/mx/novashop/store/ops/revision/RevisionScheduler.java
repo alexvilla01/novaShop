@@ -23,7 +23,7 @@ public class RevisionScheduler {
             RevisionService.Revision r = service.recalcular();
             log.info("Revisión diaria {}: {} sugerencias", r.fecha(), r.sugerencias().size());
         } catch (RuntimeException ex) {
-            log.error("No se pudo calcular la revisión diaria", ex);
+            log.error("No se pudo calcular la revisión diaria", mx.novashop.store.shared.LogSeguro.sinMensajes(ex));
         }
     }
 }

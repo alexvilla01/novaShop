@@ -76,7 +76,7 @@ function TablaPedidos({
   onError: (mensaje: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
+    <div role="region" aria-label="Pedidos listos para despacho" tabIndex={0} className="relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead className="border-b border-black/5 text-xs uppercase text-nova-ink-muted">
           <tr>

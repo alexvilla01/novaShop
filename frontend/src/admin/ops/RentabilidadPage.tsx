@@ -160,7 +160,9 @@ function TablaReporte({ reporte, cargando }: { reporte: Reporte; cargando: boole
   return (
     <section
       aria-busy={cargando}
-      className={`overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5 ${cargando ? "opacity-60" : ""}`}
+      aria-label={`Tabla de rentabilidad por ${titulo.toLowerCase()}`}
+      tabIndex={0}
+      className={`relative overflow-x-auto rounded-2xl bg-nova-surface ring-1 ring-black/5 ${cargando ? "opacity-60" : ""}`}
     >
       <table className="w-full min-w-[1100px] text-right text-sm tabular-nums">
         <caption className="sr-only">

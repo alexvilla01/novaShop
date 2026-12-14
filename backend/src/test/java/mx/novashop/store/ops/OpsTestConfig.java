@@ -28,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
     mx.novashop.store.ops.costos.CostoService.class,
     mx.novashop.store.ops.logistica.DropiImportService.class,
     mx.novashop.store.ops.ads.MetaSpendImportService.class,
+    mx.novashop.store.ops.shopify.WebhookPurgeScheduler.class,
     mx.novashop.store.ops.revision.RevisionService.class
 })
 public class OpsTestConfig {

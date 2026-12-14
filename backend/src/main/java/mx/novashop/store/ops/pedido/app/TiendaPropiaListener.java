@@ -7,6 +7,7 @@ import mx.novashop.store.order.app.OrderAttribution;
 import mx.novashop.store.order.app.OrderPlacedEvent;
 import mx.novashop.store.ops.pedido.domain.Canal;
 import mx.novashop.store.ops.shared.Textos;
+import mx.novashop.store.shared.LogSeguro;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -44,7 +45,8 @@ public class TiendaPropiaListener {
         try {
             nuevaTransaccion.executeWithoutResult(estado -> upsertService.upsert(pedido(evento, clock)));
         } catch (RuntimeException ex) {
-            log.error("No se pudo reflejar la orden {} de la tienda propia en el panel", evento.orderId(), ex);
+            log.error("No se pudo reflejar la orden {} de la tienda propia en el panel", evento.orderId(),
+                LogSeguro.sinMensajes(ex));
         }
     }
 
