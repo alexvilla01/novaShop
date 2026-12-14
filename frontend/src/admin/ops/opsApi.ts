@@ -114,6 +114,66 @@ export interface Reporte {
   advertencias: string[];
 }
 
+export type TipoImportacion = "DROPI" | "META";
+
+export interface ProblemaImportacion {
+  fila: number;
+  referencia: string;
+  motivo: string;
+}
+
+export interface ResumenImportacion {
+  id: number;
+  tipo: TipoImportacion;
+  filasTotal: number;
+  filasOk: number;
+  filasSinCoincidencia: number;
+  filasError: number;
+  problemas: ProblemaImportacion[];
+}
+
+export interface Importacion {
+  id: number;
+  tipo: TipoImportacion;
+  archivoNombre: string;
+  usuario: string;
+  creadoEn: string;
+  filasTotal: number;
+  filasOk: number;
+  filasSinCoincidencia: number;
+  filasError: number;
+}
+
+export interface PaginaImportaciones {
+  content: Importacion[];
+  totalElements: number;
+  page: number;
+}
+
+export interface ProductoCosto {
+  id: number;
+  clave: string;
+  nombre: string;
+  costoCop: number | null;
+  actualizadoEn: string;
+}
+
+export interface ParametrosCosto {
+  id: number;
+  vigenteDesde: string;
+  comisionRecaudoPct: number;
+  comisionMinimaCop: number;
+  fleteDefectoCop: number;
+  fleteDevolucionDefectoCop: number;
+}
+
+export interface ParametrosCostoRespuesta {
+  vigentes: ParametrosCosto;
+  historial: ParametrosCosto[];
+}
+
+export type NuevosParametros = Omit<ParametrosCosto, "id">;
+
 export const MOTIVOS_CANCELACION: { valor: MotivoCancelacion; etiqueta: string }[] = [
   { valor: "NO_LO_PIDIO", etiqueta: "No lo pidió" },
   { valor: "CAMBIO_OPINION", etiqueta: "Cambió de opinión" },
@@ -177,4 +237,21 @@ export const opsApi = {
 
   reporteCsvUrl: (params: { desde: string; hasta: string; agrupar: Agrupacion; canal?: string }) =>
     `${import.meta.env.VITE_API_URL ?? ""}${BASE}/reporte.csv${query(params)}`,
+
+  importar: (tipo: "dropi" | "meta", archivo: File) =>
+    apiClient.upload<ResumenImportacion>(`${BASE}/importaciones/${tipo}`, archivo),
+
+  importaciones: (tipo?: "dropi" | "meta", page = 0) =>
+    apiClient.get<PaginaImportaciones>(`${BASE}/importaciones${query({ tipo, page })}`),
+
+  productosCosto: (pendientes: boolean) =>
+    apiClient.get<ProductoCosto[]>(`${BASE}/costos/productos${query({ pendientes: String(pendientes) })}`),
+
+  actualizarCosto: (id: number, costoCop: number) =>
+    apiClient.put<ProductoCosto>(`${BASE}/costos/productos/${id}`, { costoCop }),
+
+  parametrosCosto: () => apiClient.get<ParametrosCostoRespuesta>(`${BASE}/costos/parametros`),
+
+  crearParametros: (body: NuevosParametros) =>
+    apiClient.post<ParametrosCosto>(`${BASE}/costos/parametros`, body),
 };

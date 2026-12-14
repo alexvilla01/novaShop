@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import mx.novashop.store.ops.pedido.domain.Canal;
 import mx.novashop.store.ops.pedido.domain.EstadoConfirmacion;
 import mx.novashop.store.ops.pedido.domain.EstadoLogistico;
 import mx.novashop.store.ops.pedido.domain.EventoConfirmacionEntity;
@@ -76,6 +77,10 @@ public class PedidoUpsertService {
 
         LocalDate fecha = datos.creadoEn().atZoneSameInstant(clock.getZone()).toLocalDate();
         pedido.setComisionCop(datos.contraEntrega() ? costoLookup.comision(datos.totalCop(), fecha) : 0L);
+        if (datos.canal() == Canal.SHOPIFY) {
+            pedido.setFleteCop(costoLookup.fleteDefecto(fecha));
+            pedido.setFleteDevolucionCop(costoLookup.fleteDevolucionDefecto(fecha));
+        }
         pedido.reemplazarLineas(lineasConCosto(datos.lineas()));
         pedido.setActualizadoEn(ahora);
 
@@ -144,8 +149,9 @@ public class PedidoUpsertService {
         return lineas.stream().map(l -> {
             PedidoLineaEntity linea = new PedidoLineaEntity(l.clave(), l.nombre(), l.cantidad(), l.precioUnitarioCop());
             if (l.clave() != null) {
-                linea.setCostoUnitarioCop(costoLookup.costoUnitario(l.clave()).orElse(null));
-                linea.setProductoCostoId(costoLookup.productoCostoId(l.clave()).orElse(null));
+                CostoLookup.CostoLinea costo = costoLookup.linea(l.clave(), l.nombre());
+                linea.setCostoUnitarioCop(costo.costoUnitarioCop());
+                linea.setProductoCostoId(costo.productoCostoId());
             }
             return linea;
         }).toList();

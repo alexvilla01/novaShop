@@ -7,7 +7,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import mx.novashop.store.ops.pedido.app.ConfirmacionService;
-import mx.novashop.store.ops.pedido.app.CostoLookup;
 import mx.novashop.store.ops.pedido.app.PedidoUpsertService;
 import mx.novashop.store.ops.shared.OpsProperties;
 import mx.novashop.store.ops.shopify.ShopifyOrderMapper;
@@ -25,7 +24,10 @@ import tools.jackson.databind.json.JsonMapper;
     ConfirmacionService.class,
     ShopifyWebhookService.class,
     mx.novashop.store.ops.reporte.GastoConsulta.class,
-    mx.novashop.store.ops.reporte.ReporteService.class
+    mx.novashop.store.ops.reporte.ReporteService.class,
+    mx.novashop.store.ops.costos.CostoService.class,
+    mx.novashop.store.ops.logistica.DropiImportService.class,
+    mx.novashop.store.ops.ads.MetaSpendImportService.class
 })
 public class OpsTestConfig {
 
@@ -55,11 +57,6 @@ public class OpsTestConfig {
     @Bean
     ShopifyOrderMapper shopifyOrderMapper(OpsProperties props) {
         return new ShopifyOrderMapper(props.shopify().codGatewaysNormalizados());
-    }
-
-    @Bean
-    CostoLookup costoLookup() {
-        return CostoLookup.SIN_COSTOS;
     }
 
     public static String fixture(String nombre) {

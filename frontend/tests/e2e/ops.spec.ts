@@ -170,3 +170,163 @@ test.describe("Panel de control - rentabilidad", () => {
     await expect(page.getByRole("link", { name: "Exportar CSV" })).toHaveAttribute("href", /canal=SHOPIFY/);
   });
 });
+
+test.describe("Panel de control - importar y costos", () => {
+  test("importar el archivo de Dropi muestra el resumen con filas para revisar y el historial", async ({ page }) => {
+    await sesion(page);
+    const historial: unknown[] = [];
+    let subido = "";
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/importaciones",
+      (route) => route.fulfill(json({ content: historial, totalElements: historial.length, page: 0 })),
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/importaciones/dropi",
+      async (route) => {
+        subido = route.request().postData() ?? "";
+        historial.push({
+          id: 7,
+          tipo: "DROPI",
+          archivoNombre: "dropi.csv",
+          usuario: "laura",
+          creadoEn: "2026-12-10T15:00:00Z",
+          filasTotal: 3,
+          filasOk: 2,
+          filasSinCoincidencia: 1,
+          filasError: 0,
+        });
+        await route.fulfill(
+          json({
+            id: 7,
+            tipo: "DROPI",
+            filasTotal: 3,
+            filasOk: 2,
+            filasSinCoincidencia: 1,
+            filasError: 0,
+            problemas: [{ fila: 3, referencia: "9999", motivo: "Sin pedido que coincida en el panel" }],
+          }),
+        );
+      },
+    );
+
+    await page.goto("/admin/importar");
+    await expect(page.getByRole("heading", { name: "Importar" })).toBeVisible();
+    await expect(page.getByText("Aún no hay importaciones de este tipo.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Importar", exact: true })).toBeDisabled();
+
+    await page.getByLabel("Archivo CSV").setInputFiles({
+      name: "dropi.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Número de pedido tienda;Estado\n1001;Entregado\n"),
+    });
+    await page.getByRole("button", { name: "Importar", exact: true }).click();
+
+    await expect(page.getByText("Importación lista: 2 de 3 filas aplicadas, 1 sin pedido que coincida.")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "9999" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "dropi.csv" })).toBeVisible();
+    expect(subido).toContain('name="file"; filename="dropi.csv"');
+  });
+
+  test("el informe de Meta en otra moneda muestra el error del servidor", async ({ page }) => {
+    await sesion(page);
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/importaciones",
+      (route) => route.fulfill(json({ content: [], totalElements: 0, page: 0 })),
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/importaciones/meta",
+      (route) =>
+        route.fulfill({
+          status: 400,
+          contentType: "application/problem+json",
+          body: JSON.stringify({ detail: "El importe del informe está en USD. Solo se aceptan importes en pesos colombianos (COP)." }),
+        }),
+    );
+
+    await page.goto("/admin/importar");
+    await page.getByRole("tab", { name: "Gasto de Meta" }).click();
+    await expect(page.getByRole("tab", { name: "Gasto de Meta" })).toHaveAttribute("aria-selected", "true");
+    await page.getByLabel("Archivo CSV").setInputFiles({
+      name: "meta.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Ad ID,Day,Amount spent (USD)\nA1,2026-12-01,10\n"),
+    });
+    await page.getByRole("button", { name: "Importar", exact: true }).click();
+    await expect(page.getByText(/está en USD/)).toBeVisible();
+  });
+
+  test("costos: completar un costo pendiente y guardar parámetros nuevos", async ({ page }) => {
+    await sesion(page);
+    const productos = [
+      { id: 1, clave: "SKU-1", nombre: "Masajeador cervical", costoCop: null, actualizadoEn: "2026-12-10T15:00:00Z" },
+      { id: 2, clave: "SKU-2", nombre: "Cojín lumbar", costoCop: 25000, actualizadoEn: "2026-12-10T15:00:00Z" },
+    ];
+    const vigentes = {
+      id: 1,
+      vigenteDesde: "2000-01-01",
+      comisionRecaudoPct: 0,
+      comisionMinimaCop: 0,
+      fleteDefectoCop: 0,
+      fleteDevolucionDefectoCop: 0,
+    };
+    const historial = [vigentes];
+    let costoEnviado: unknown = null;
+    let parametrosEnviados: Record<string, unknown> | null = null;
+
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/costos/productos",
+      (route) => {
+        const pendientes = new URL(route.request().url()).searchParams.get("pendientes") === "true";
+        return route.fulfill(json(pendientes ? productos.filter((p) => p.costoCop === null) : productos));
+      },
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/costos/productos/1",
+      (route) => {
+        costoEnviado = route.request().postDataJSON();
+        productos[0] = { ...productos[0], costoCop: 30000 } as (typeof productos)[number];
+        return route.fulfill(json(productos[0]));
+      },
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/costos/parametros",
+      (route) => {
+        if (route.request().method() === "POST") {
+          parametrosEnviados = route.request().postDataJSON();
+          historial.unshift({ id: 2, ...(parametrosEnviados as typeof vigentes) });
+          return route.fulfill({ ...json(historial[0]), status: 201 });
+        }
+        return route.fulfill(json({ vigentes: historial[0], historial }));
+      },
+    );
+
+    await page.goto("/admin/costos");
+    await expect(page.getByText("1 producto no tiene costo", { exact: false })).toBeVisible();
+    await expect(page.getByText("Costo pendiente", { exact: true })).toBeVisible();
+
+    await page.getByLabel("Solo con costo pendiente").check();
+    await expect(page.getByRole("cell", { name: "Cojín lumbar" })).toHaveCount(0);
+    await page.getByLabel("Costo de Masajeador cervical en pesos").fill("30000");
+    await page.getByRole("row", { name: /Masajeador cervical/ }).getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/Masajeador cervical: costo \$\s30\.000\./)).toBeVisible();
+    expect(costoEnviado).toEqual({ costoCop: 30000 });
+    await expect(page.getByText("Todos los productos tienen costo.")).toBeVisible();
+
+    await page.getByLabel("Vigente desde").fill("2026-12-15");
+    await page.getByLabel("Comisión de recaudo (%)").fill("3.5");
+    await page.getByLabel("Comisión mínima (COP)").fill("2000");
+    await page.getByLabel("Flete por defecto (COP)").fill("12000");
+    await page.getByLabel("Flete de devolución por defecto (COP)").fill("9000");
+    await page.getByRole("button", { name: "Guardar parámetros" }).click();
+
+    await expect(page.getByText("Parámetros guardados, vigentes desde 2026-12-15.")).toBeVisible();
+    expect(parametrosEnviados).toEqual({
+      vigenteDesde: "2026-12-15",
+      comisionRecaudoPct: 3.5,
+      comisionMinimaCop: 2000,
+      fleteDefectoCop: 12000,
+      fleteDevolucionDefectoCop: 9000,
+    });
+    await expect(page.getByRole("cell", { name: "2026-12-15" })).toBeVisible();
+  });
+});

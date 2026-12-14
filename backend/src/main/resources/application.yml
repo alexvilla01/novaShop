@@ -42,6 +42,9 @@ novashop:
     confirm:
       max-intentos: ${NS_CONFIRM_MAX_INTENTOS:3}
       reintento-horas: ${NS_CONFIRM_REINTENTO_HORAS:4}
+    dropi:
+      columnas: ${NS_DROPI_COLUMNAS:}
+      estados: ${NS_DROPI_ESTADOS:}
 
 server:
   port: 8080

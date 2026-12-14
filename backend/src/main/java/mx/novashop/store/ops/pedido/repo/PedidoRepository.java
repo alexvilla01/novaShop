@@ -10,6 +10,7 @@ import mx.novashop.store.ops.pedido.domain.PedidoEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -60,4 +61,25 @@ public interface PedidoRepository extends JpaRepository<PedidoEntity, Long> {
         @Param("desde") OffsetDateTime desde,
         @Param("hasta") OffsetDateTime hasta
     );
+
+    Optional<PedidoEntity> findFirstByCanalAndNumero(Canal canal, String numero);
+
+    /** Respaldo de la importación de Dropi: pedidos de un teléfono normalizado en un rango. */
+    @Query("""
+        select p from PedidoEntity p
+        where p.clienteTelefono = :telefono and p.creadoEn >= :desde and p.creadoEn < :hasta
+        """)
+    List<PedidoEntity> findPorTelefonoEntre(
+        @Param("telefono") String telefono,
+        @Param("desde") OffsetDateTime desde,
+        @Param("hasta") OffsetDateTime hasta
+    );
+
+    /** Completa el costo de las líneas que estaban "Costo pendiente" para un producto. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        update PedidoLineaEntity l set l.costoUnitarioCop = :costo
+        where l.productoCostoId = :productoCostoId and l.costoUnitarioCop is null
+        """)
+    int completarCostoPendiente(@Param("productoCostoId") Long productoCostoId, @Param("costo") Long costo);
 }

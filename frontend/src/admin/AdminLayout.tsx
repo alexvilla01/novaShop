@@ -7,6 +7,8 @@ const ENLACES = [
   { to: "/admin/confirmar", label: "Confirmar" },
   { to: "/admin/despacho", label: "Despacho" },
   { to: "/admin/rentabilidad", label: "Rentabilidad" },
+  { to: "/admin/importar", label: "Importar" },
+  { to: "/admin/costos", label: "Costos" },
 ];
 import { getSession, logout } from "./session";
 

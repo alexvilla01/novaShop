@@ -1,0 +1,7 @@
+﻿Número de pedido tienda;Número de guía;Estado de la guía;Valor flete;Valor flete devolución;Teléfono cliente;Fecha de creación;Nombre cliente
+1001;GUIA-1;ENTREGADO;"$ 14.500";;300 123 4567;02/12/2026;Laura Gómez
+#1002;GUIA-2;Devolución;12.000;9.500;3009998877;03/12/2026;Pedro Pérez
+1003;GUIA-3;En tránsito;12000;;3011112222;02/12/2026;Sara
+;GUIA-4;En reparto;13000;;+57 310 555 6677;05/12/2026;Ana Ruiz
+9999;GUIA-5;Entregado;12000;;3000000000;01/12/2026;Mario
+1005;GUIA-6;Siniestrado;12000;;3001110000;01/12/2026;Luis

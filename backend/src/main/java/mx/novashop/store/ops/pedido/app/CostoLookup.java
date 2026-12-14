@@ -1,19 +1,22 @@
 package mx.novashop.store.ops.pedido.app;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 /**
- * Puerto para congelar costos al crear un pedido (FR-014). La implementación completa llega con
- * la historia US4 (costos); mientras tanto {@link #SIN_COSTOS} deja los costos en "pendiente".
+ * Puerto para congelar costos al crear un pedido (FR-014). Lo implementa
+ * {@code mx.novashop.store.ops.costos.CostoService}; {@link #SIN_COSTOS} deja todo en "pendiente".
  */
 public interface CostoLookup {
 
-    /** Costo de proveedor por unidad para la clave (SKU/variante). */
-    Optional<Long> costoUnitario(String clave);
+    /** Costo de una línea: id de producto_costo y costo unitario vigente (null = pendiente). */
+    record CostoLinea(Long productoCostoId, Long costoUnitarioCop) {
+    }
 
-    /** Id de producto_costo para la clave, si existe. */
-    Optional<Long> productoCostoId(String clave);
+    /**
+     * Costo vigente para la clave (SKU/variante). Si la clave es nueva, la registra con costo
+     * pendiente (FR-019) y guarda el nombre más reciente.
+     */
+    CostoLinea linea(String clave, String nombre);
 
     /** Comisión de recaudo para un total de pedido en la fecha dada. */
     long comision(long totalCop, LocalDate fecha);
@@ -26,13 +29,8 @@ public interface CostoLookup {
 
     CostoLookup SIN_COSTOS = new CostoLookup() {
         @Override
-        public Optional<Long> costoUnitario(String clave) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<Long> productoCostoId(String clave) {
-            return Optional.empty();
+        public CostoLinea linea(String clave, String nombre) {
+            return new CostoLinea(null, null);
         }
 
         @Override

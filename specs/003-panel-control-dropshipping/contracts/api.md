@@ -55,15 +55,15 @@ Request: `{ "productSlug": "…", "attribution"?: { "utmSource"?, "utmMedium"?, 
 **POST /api/admin/ops/importaciones/dropi** (multipart `file`)
 **POST /api/admin/ops/importaciones/meta** (multipart `file`)
 - 200: `ResumenImportacion` `{ id, tipo, filasTotal, filasOk, filasSinCoincidencia, filasError, problemas: [{ fila, referencia, motivo }] }` (`referencia` = número de pedido, guía o id de anuncio; nunca nombres ni teléfonos).
-- 400: archivo vacío, encabezados irreconocibles (lista las columnas esperadas), moneda distinta de COP (Meta).
+- 400: archivo vacío, archivo de Excel (.xlsx: hay que guardarlo como CSV), encabezados irreconocibles (lista las columnas esperadas), moneda distinta de COP (Meta).
 - 413: > 10 MB o > 50 000 filas.
 
-**GET /api/admin/ops/importaciones?tipo=&page=0** → historial `[{ id, tipo, archivoNombre, usuario, creadoEn, filasOk, filasSinCoincidencia, filasError }]`.
+**GET /api/admin/ops/importaciones?tipo=dropi|meta&page=0** → historial paginado (20 por página) `{ content: [{ id, tipo, archivoNombre, usuario, creadoEn, filasTotal, filasOk, filasSinCoincidencia, filasError }], totalElements, page }`. 400 si `tipo` es otro valor.
 
 ### Costos
 
 **GET /api/admin/ops/costos/productos?pendientes=true|false** → `[{ id, clave, nombre, costoCop|null, actualizadoEn }]`
-**PUT /api/admin/ops/costos/productos/{id}** `{ "costoCop": ≥ 0 }` → 200. Solo afecta pedidos nuevos.
+**PUT /api/admin/ops/costos/productos/{id}** `{ "costoCop": ≥ 0 }` → 200 con el producto. Afecta pedidos nuevos y completa las líneas que estaban "Costo pendiente"; las líneas con costo congelado no cambian. 404 si no existe.
 **GET /api/admin/ops/costos/parametros** → parámetros vigentes + historial.
 **POST /api/admin/ops/costos/parametros** `{ vigenteDesde, comisionRecaudoPct (0–100), comisionMinimaCop, fleteDefectoCop, fleteDevolucionDefectoCop }` → 201. 400 si `vigenteDesde` ya existe.
 
@@ -103,3 +103,5 @@ Request: `{ "productSlug": "…", "attribution"?: { "utmSource"?, "utmMedium"?, 
 | `NS_SHOPIFY_COD_GATEWAYS` | lista separada por comas (R-004) |
 | `NS_CONFIRM_MAX_INTENTOS`, `NS_CONFIRM_REINTENTO_HORAS` | cola de confirmación |
 | `NS_TIMEZONE` | def. `America/Bogota` |
+| `NS_DROPI_COLUMNAS` | alias extra de columnas del export de Dropi: `campo=alias1\|alias2;…` (campos `numero`, `guia`, `estado`, `flete`, `fleteDevolucion`, `telefono`, `fecha`) |
+| `NS_DROPI_ESTADOS` | equivalencias extra de estados de Dropi: `texto de Dropi=ESTADO;…` (`SIN_DESPACHAR`, `DESPACHADO`, `EN_TRANSITO`, `NOVEDAD`, `ENTREGADO`, `DEVUELTO`) |

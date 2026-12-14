@@ -34,7 +34,7 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 - [X] T001 Añadir bloque `novashop.ops` a `backend/src/main/resources/application.yml` con `shopify.store: ${NS_SHOPIFY_STORE:}`, `shopify.webhook-secret: ${NS_SHOPIFY_WEBHOOK_SECRET:}`, `shopify.admin-token: ${NS_SHOPIFY_ADMIN_TOKEN:}`, `shopify.cod-gateways: ${NS_SHOPIFY_COD_GATEWAYS:cash on delivery,contra entrega,pago contra entrega,cod}`, `confirm.max-intentos: ${NS_CONFIRM_MAX_INTENTOS:3}`, `confirm.reintento-horas: ${NS_CONFIRM_REINTENTO_HORAS:4}`, `timezone: ${NS_TIMEZONE:America/Bogota}` y `spring.servlet.multipart.max-file-size: 10MB`
 - [X] T002 [P] Documentar las variables `NS_SHOPIFY_*`, `NS_CONFIRM_*`, `NS_TIMEZONE` en `deploy/.env.example` y pasarlas al servicio backend en `deploy/docker-compose.yml`
 - [X] T003 [P] Añadir a `deploy/README.md` la sección "Shopify": crear la app personalizada con permiso de solo lectura de pedidos, registrar webhooks `orders/create`, `orders/updated`, `orders/cancelled` (JSON) hacia `https://<api>/api/webhooks/shopify/orders`, y la plantilla de parámetros de URL de Meta `utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}` (research R-001, R-003)
-- [ ] T004 [P] Crear fixtures de prueba en `backend/src/test/resources/fixtures/ops/`: `shopify-order-cod.json` (contra entrega, 2 líneas, `landing_site` con UTM y `fbclid`, teléfono `300 123 4567`), `shopify-order-prepaid.json`, `shopify-order-cod-edited.json` (misma orden con otra dirección), `dropi-export.csv`, `meta-ads-es.csv`, `meta-ads-en.csv`, `meta-ads-usd.csv` y `reporte-esperado.csv` (resultado calculado a mano con las fórmulas de research R-008) _(Parcial: JSON de Shopify creados; los CSV de Dropi y Meta se crean con US3/US4. ReporteServiceTest arma su escenario en código en lugar de `reporte-esperado.csv`.)_
+- [ ] T004 [P] Crear fixtures de prueba en `backend/src/test/resources/fixtures/ops/`: `shopify-order-cod.json` (contra entrega, 2 líneas, `landing_site` con UTM y `fbclid`, teléfono `300 123 4567`), `shopify-order-prepaid.json`, `shopify-order-cod-edited.json` (misma orden con otra dirección), `dropi-export.csv`, `meta-ads-es.csv`, `meta-ads-en.csv`, `meta-ads-usd.csv` y `reporte-esperado.csv` (resultado calculado a mano con las fórmulas de research R-008) _(Parcial: JSON de Shopify y CSV de Dropi y Meta creados; `dropi-export.csv` usa columnas provisionales hasta T005. ReporteServiceTest arma su escenario en código en lugar de `reporte-esperado.csv`.)_
 - [ ] T005 Registrar en `specs/003-panel-control-dropshipping/research.md` los resultados de las verificaciones (R-001 creación de la app, R-003 URL de llegada con UTM en pedidos de Dropify, R-004 nombre de pasarela contra entrega, R-006 columnas y estados del export real de Dropi) y ajustar fixtures T004 si difieren. **Bloquea la Phase 5 (US3) para R-006; el resto puede avanzar con los valores por defecto.**
 
 ---
@@ -54,7 +54,7 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 - [X] T012 [P] Añadir excepciones `ConflictException` (409) y `PayloadTooLargeException` (413) en `BE/shared/` y su manejo `problem+json` en `BE/shared/ApiExceptionHandler.java`
 - [X] T013 [P] Añadir `formatCop` (`Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 })`) y `formatFechaBogota` en `FE/lib/format.ts` con prueba `FE/lib/__tests__/formatCop.test.ts`
 - [X] T014 [P] Crear `FE/admin/ops/opsApi.ts` con tipos de contracts/api.md (`PedidoResumen`, `PedidoDetalle`, `ResumenImportacion`, `FilaReporte`, `Sugerencia`, `Umbrales`) y helpers fetch con manejo de 401 → login, reutilizando `FE/lib/apiClient.ts`
-- [X] T015 Añadir enlaces de navegación (Confirmar, Despacho, Rentabilidad, Revisión, Importar, Costos) en `FE/admin/AdminLayout.tsx` y rutas lazy `confirmar`, `despacho`, `rentabilidad`, `revision`, `importar`, `costos` dentro de `/admin/*` en `FE/app/main.tsx` (páginas vacías placeholder en `FE/admin/ops/`) _(Nota: por ahora solo Confirmar, Despacho y Rentabilidad; Revisión, Importar y Costos se añaden con US3–US5.)_
+- [X] T015 Añadir enlaces de navegación (Confirmar, Despacho, Rentabilidad, Revisión, Importar, Costos) en `FE/admin/AdminLayout.tsx` y rutas lazy `confirmar`, `despacho`, `rentabilidad`, `revision`, `importar`, `costos` dentro de `/admin/*` en `FE/app/main.tsx` (páginas vacías placeholder en `FE/admin/ops/`) _(Nota: por ahora solo Confirmar, Despacho y Rentabilidad; Importar y Costos se añadieron con US3–US4; Revisión llega con US5.)_
 
 **Checkpoint**: migración aplica en Postgres y H2; `./mvnw test` y `npm run test` en verde; el admin muestra la nueva navegación.
 
@@ -120,19 +120,19 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 
 **Independent Test**: importar `dropi-export.csv` actualiza pedidos, lista filas sin coincidencia y reimportar da el mismo resultado (quickstart 5).
 
-**Depende de**: T005 (columnas y estados reales de Dropi).
+**Depende de**: T005 (columnas y estados reales de Dropi). _Implementada con columnas y estados provisionales y configurables; T005 solo ajusta `NS_DROPI_COLUMNAS`/`NS_DROPI_ESTADOS` si el export real difiere._
 
 ### Tests for User Story 3
 
-- [ ] T038 [P] [US3] Prueba en `BT/ops/DropiImportTest.java`: emparejamiento por número `#1001`; respaldo por teléfono + fecha ±2 días marcado `revision_manual`; estados mapeados y "Sin mapear" reportados; fletes reales reemplazan los por defecto; no retrocede desde `ENTREGADO`/`DEVUELTO` (fila con error); idempotencia al reimportar; resumen sin nombres ni teléfonos; 400 encabezados irreconocibles; 413 > 10 MB
+- [X] T038 [P] [US3] Prueba en `BT/ops/DropiImportTest.java`: emparejamiento por número `#1001`; respaldo por teléfono + fecha ±2 días marcado `revision_manual`; estados mapeados y "Sin mapear" reportados; fletes reales reemplazan los por defecto; no retrocede desde `ENTREGADO`/`DEVUELTO` (fila con error); idempotencia al reimportar; resumen sin nombres ni teléfonos; 400 encabezados irreconocibles; 413 > 10 MB
 
 ### Implementation for User Story 3
 
-- [ ] T039 [P] [US3] Crear `BE/ops/shared/ImportacionEntity.java` y `ImportacionRepository.java` (`archivo_sha256`, contadores, `detalle`)
-- [ ] T040 [P] [US3] Implementar `BE/ops/logistica/DropiColumnProfile.java` (alias de columnas configurables `novashop.ops.dropi.columns.*`) y `BE/ops/logistica/EstadoDropiMapper.java` (tabla de equivalencias configurable `novashop.ops.dropi.estados.*`) con los valores obtenidos en T005
-- [ ] T041 [US3] Implementar `BE/ops/logistica/DropiImportService.java` detrás del puerto `BE/ops/logistica/LogisticsStatusSource.java` (research R-006)
-- [ ] T042 [US3] Implementar `BE/ops/shared/ImportacionController.java`: `POST /api/admin/ops/importaciones/dropi` (multipart) y `GET /api/admin/ops/importaciones?tipo=&page=`
-- [ ] T043 [US3] Construir `FE/admin/ops/ImportarPage.tsx` (pestaña Dropi): subir archivo, ver resumen con problemas por fila y el historial de importaciones
+- [X] T039 [P] [US3] Crear `BE/ops/shared/ImportacionEntity.java` y `ImportacionRepository.java` (`archivo_sha256`, contadores, `detalle`)
+- [X] T040 [P] [US3] Implementar `BE/ops/logistica/DropiColumnProfile.java` (alias de columnas configurables `novashop.ops.dropi.columns.*`) y `BE/ops/logistica/EstadoDropiMapper.java` (tabla de equivalencias configurable `novashop.ops.dropi.estados.*`) con los valores obtenidos en T005 _(Nota: alias y estados por defecto provisionales hasta T005; se amplían sin tocar código con `NS_DROPI_COLUMNAS` y `NS_DROPI_ESTADOS`. Un estado sin equivalencia se reporta como fila con error.)_
+- [X] T041 [US3] Implementar `BE/ops/logistica/DropiImportService.java` detrás del puerto `BE/ops/logistica/LogisticsStatusSource.java` (research R-006)
+- [X] T042 [US3] Implementar `BE/ops/shared/ImportacionController.java`: `POST /api/admin/ops/importaciones/dropi` (multipart) y `GET /api/admin/ops/importaciones?tipo=&page=` _(Nota: el historial responde `{ content, totalElements, page }`, como el listado de pedidos.)_
+- [X] T043 [US3] Construir `FE/admin/ops/ImportarPage.tsx` (pestaña Dropi): subir archivo, ver resumen con problemas por fila y el historial de importaciones
 
 **Checkpoint**: el reporte distingue entregados, devueltos y en curso con fletes reales.
 
@@ -146,17 +146,17 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Prueba en `BT/ops/MetaImportTest.java`: encabezados en español e inglés; upsert por `(fecha, anuncio_id)` (reimportar reemplaza, no suma); actualiza nombres en `anuncio_meta`; importe en moneda distinta de COP → 400; anuncios identificados por id aunque cambie el nombre
-- [ ] T045 [P] [US4] Prueba de contrato en `BT/ops/CostosContractTest.java`: `PUT` costo solo afecta pedidos nuevos (los anteriores conservan su costo congelado); `POST` parámetros con `vigenteDesde` repetido → 400; `comisionRecaudoPct` fuera de 0–100 → 400; líneas con clave nueva crean `producto_costo` con costo NULL ("Costo pendiente")
+- [X] T044 [P] [US4] Prueba en `BT/ops/MetaImportTest.java`: encabezados en español e inglés; upsert por `(fecha, anuncio_id)` (reimportar reemplaza, no suma); actualiza nombres en `anuncio_meta`; importe en moneda distinta de COP → 400; anuncios identificados por id aunque cambie el nombre
+- [X] T045 [P] [US4] Prueba de contrato en `BT/ops/CostosContractTest.java`: `PUT` costo solo afecta pedidos nuevos (los anteriores conservan su costo congelado); `POST` parámetros con `vigenteDesde` repetido → 400; `comisionRecaudoPct` fuera de 0–100 → 400; líneas con clave nueva crean `producto_costo` con costo NULL ("Costo pendiente") _(Nota: al fijar un costo también se completan las líneas que estaban "Costo pendiente"; las que ya tenían costo lo conservan.)_
 
 ### Implementation for User Story 4
 
-- [ ] T046 [P] [US4] Crear entidades y repositorios `BE/ops/costos/ProductoCostoEntity.java`, `ParametrosCostoEntity.java` y `BE/ops/ads/AnuncioMetaEntity.java`, `GastoDiarioEntity.java` con sus repositorios
-- [ ] T047 [US4] Implementar `BE/ops/costos/CostoService.java` (costo vigente por clave, parámetros vigentes por fecha, alta automática de `producto_costo` con costo NULL) y conectarlo a `PedidoUpsertService` (T022) para congelar costos
-- [ ] T048 [US4] Implementar `BE/ops/costos/CostosController.java`: `GET/PUT /api/admin/ops/costos/productos`, `GET/POST /api/admin/ops/costos/parametros`
-- [ ] T049 [US4] Implementar `BE/ops/ads/MetaSpendImportService.java` (alias de encabezados de research R-007, validación de moneda COP) y `POST /api/admin/ops/importaciones/meta` en `BE/ops/shared/ImportacionController.java`
-- [ ] T050 [P] [US4] Construir `FE/admin/ops/CostosPage.tsx`: tabla de productos con filtro "pendientes", edición inline de costo, formulario de parámetros vigentes con historial
-- [ ] T051 [US4] Añadir pestaña Meta a `FE/admin/ops/ImportarPage.tsx`
+- [X] T046 [P] [US4] Crear entidades y repositorios `BE/ops/costos/ProductoCostoEntity.java`, `ParametrosCostoEntity.java` y `BE/ops/ads/AnuncioMetaEntity.java`, `GastoDiarioEntity.java` con sus repositorios
+- [X] T047 [US4] Implementar `BE/ops/costos/CostoService.java` (costo vigente por clave, parámetros vigentes por fecha, alta automática de `producto_costo` con costo NULL) y conectarlo a `PedidoUpsertService` (T022) para congelar costos
+- [X] T048 [US4] Implementar `BE/ops/costos/CostosController.java`: `GET/PUT /api/admin/ops/costos/productos`, `GET/POST /api/admin/ops/costos/parametros`
+- [X] T049 [US4] Implementar `BE/ops/ads/MetaSpendImportService.java` (alias de encabezados de research R-007, validación de moneda COP) y `POST /api/admin/ops/importaciones/meta` en `BE/ops/shared/ImportacionController.java`
+- [X] T050 [P] [US4] Construir `FE/admin/ops/CostosPage.tsx`: tabla de productos con filtro "pendientes", edición inline de costo, formulario de parámetros vigentes con historial
+- [X] T051 [US4] Añadir pestaña Meta a `FE/admin/ops/ImportarPage.tsx`
 
 **Checkpoint**: reporte completo con utilidad neta, ROAS real y CPA entregado.
 

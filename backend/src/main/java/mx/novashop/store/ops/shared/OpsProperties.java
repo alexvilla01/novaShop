@@ -4,11 +4,17 @@ import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
 /** Configuración del panel de control (novashop.ops.*, ver application.yml y contracts/api.md). */
 @ConfigurationProperties("novashop.ops")
-public record OpsProperties(String timezone, Shopify shopify, Confirm confirm) {
+public record OpsProperties(String timezone, Shopify shopify, Confirm confirm, Dropi dropi) {
 
+    public OpsProperties(String timezone, Shopify shopify, Confirm confirm) {
+        this(timezone, shopify, confirm, null);
+    }
+
+    @ConstructorBinding
     public OpsProperties {
         if (timezone == null || timezone.isBlank()) {
             timezone = "America/Bogota";
@@ -18,6 +24,9 @@ public record OpsProperties(String timezone, Shopify shopify, Confirm confirm) {
         }
         if (confirm == null) {
             confirm = new Confirm(3, 4);
+        }
+        if (dropi == null) {
+            dropi = new Dropi(null, null);
         }
     }
 
@@ -69,5 +78,14 @@ public record OpsProperties(String timezone, Shopify shopify, Confirm confirm) {
                 reintentoHoras = 4;
             }
         }
+    }
+
+    /**
+     * Perfil del archivo exportado de Dropi (research R-006). {@code columnas}: alias extra por campo,
+     * "campo=alias1|alias2;campo=..." (campos: numero, guia, estado, flete, fleteDevolucion, telefono,
+     * fecha). {@code estados}: equivalencias extra, "texto de Dropi=ESTADO;...". Ambos se suman a los
+     * valores por defecto y tienen prioridad sobre ellos.
+     */
+    public record Dropi(String columnas, String estados) {
     }
 }

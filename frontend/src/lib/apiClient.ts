@@ -15,6 +15,7 @@ const MENSAJES_AMIGABLES: Record<number, string> = {
   401: "Necesitas iniciar sesión para continuar.",
   404: "El elemento que buscas no existe o ya no está disponible.",
   409: "El producto no está disponible en este momento.",
+  413: "El archivo es demasiado grande (máximo 10 MB).",
   500: "Servicio temporalmente no disponible, intenta de nuevo.",
 };
 
@@ -29,8 +30,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     response = await fetch(BASE_URL + path, {
       method,
       credentials: "include",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, MENSAJES_AMIGABLES[500] ?? "Error de conexión.");
@@ -66,4 +67,10 @@ export const apiClient = {
   put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
   delete: <T>(path: string) => request<T>("DELETE", path),
+  /** POST multipart con un archivo en el campo `file`. */
+  upload: <T>(path: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<T>("POST", path, form);
+  },
 };
