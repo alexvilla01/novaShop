@@ -10,6 +10,7 @@ import mx.novashop.store.shared.InvalidRequestException;
 import mx.novashop.store.shared.ServiceUnavailableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -70,6 +71,7 @@ public class ShopifySyncService {
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
 
+    @Autowired
     public ShopifySyncService(
         OpsProperties props,
         ShopifyOrderMapper mapper,
