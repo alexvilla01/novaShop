@@ -1,5 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+
+const ENLACES = [
+  { to: "/admin", label: "Productos", end: true },
+  { to: "/admin/ordenes", label: "Órdenes" },
+  { to: "/admin/confirmar", label: "Confirmar" },
+  { to: "/admin/despacho", label: "Despacho" },
+  { to: "/admin/rentabilidad", label: "Rentabilidad" },
+  { to: "/admin/revision", label: "Revisión" },
+  { to: "/admin/importar", label: "Importar" },
+  { to: "/admin/costos", label: "Costos" },
+];
 import { getSession, logout } from "./session";
 
 interface Props {
@@ -35,13 +46,23 @@ export default function AdminLayout({ children }: Props) {
   return (
     <div className="theme-light min-h-screen bg-nova-bg text-nova-ink">
       <header className="border-b border-black/5 bg-nova-surface">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <div className="flex items-center gap-4 text-sm">
+        <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
             <Link to="/admin" className="font-bold">
               nova<span className="text-nova-primary">Shop</span> · Admin
             </Link>
-            <Link to="/admin" className="hover:underline">Productos</Link>
-            <Link to="/admin/ordenes" className="hover:underline">Órdenes</Link>
+            <nav aria-label="Secciones del panel" className="flex flex-wrap items-center gap-3">
+              {ENLACES.map((e) => (
+                <NavLink
+                  key={e.to}
+                  to={e.to}
+                  end={e.end}
+                  className={({ isActive }) => (isActive ? "font-semibold text-nova-primary" : "hover:underline")}
+                >
+                  {e.label}
+                </NavLink>
+              ))}
+            </nav>
           </div>
           <div className="flex items-center gap-3 text-sm">
             {username && <span className="text-nova-ink-muted">{username}</span>}
@@ -58,6 +79,6 @@ export default function AdminLayout({ children }: Props) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children ?? <Outlet />}</main>    </div>
+      <main className="mx-auto max-w-6xl px-4 py-6">{children ?? <Outlet />}</main>    </div>
   );
 }

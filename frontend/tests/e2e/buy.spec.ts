@@ -80,4 +80,30 @@ test.describe("US1 - compra directa por WhatsApp", () => {
       page.getByText("El producto que buscas no existe o ya no está disponible."),
     ).toBeVisible();
   });
+
+  test("la compra desde un anuncio envía la atribución de campaña (US6)", async ({ page }) => {
+    let cuerpo: Record<string, unknown> | null = null;
+    await page.route("**/api/products/auriculares-pro-x", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(PRODUCT) }),
+    );
+    await page.route("**/api/orders", (route) => {
+      cuerpo = route.request().postDataJSON();
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ orderId: 78, whatsappUrl: "https://wa.me/573000000000?text=Hola" }),
+      });
+    });
+    await page.route("**/wa.me/**", (route) => route.fulfill({ status: 200, body: "" }));
+
+    await page.goto("/p/auriculares-pro-x?utm_source=facebook&utm_campaign=123&utm_content=456&fbclid=abc");
+    await expect(page.getByRole("heading", { name: "Auriculares Pro X" })).toBeVisible();
+    await page.getByRole("button", { name: /Comprar/i }).first().click();
+    await page.waitForURL(/wa\.me/, { waitUntil: "commit" });
+
+    expect(cuerpo).toEqual({
+      productSlug: "auriculares-pro-x",
+      attribution: { utmSource: "facebook", utmCampaign: "123", utmContent: "456", fbclid: "abc" },
+    });
+  });
 });

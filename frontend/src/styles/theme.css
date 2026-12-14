@@ -27,7 +27,7 @@
   --color-nova-bg-soft: #f1f5f9;
   --color-nova-surface: #ffffff;
   --color-nova-ink: #17171c;
-  --color-nova-ink-muted: #6b7280;
+  --color-nova-ink-muted: #4b5563;
   --color-nova-primary: #4f46e5;
   --color-nova-primary-strong: #4338ca;
   --color-nova-coral: #dc2626;
@@ -78,4 +78,13 @@ h4 {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/*
+ * Foco visible en el panel admin (WCAG 2.4.7, T066): contorno de 2 px en el color primario
+ * (#4f46e5, 6,3:1 sobre blanco). Fuera de capas para que prevalezca sobre utilidades como outline-none.
+ */
+.theme-light :focus-visible {
+  outline: 2px solid var(--color-nova-primary);
+  outline-offset: 2px;
 }

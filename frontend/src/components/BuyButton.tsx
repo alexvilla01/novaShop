@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiClient } from "../lib/apiClient";
+import { storedAttribution } from "../lib/attribution";
 import type { OrderCreatedResponse } from "../lib/types";
 
 interface Props {
@@ -40,6 +41,7 @@ export default function BuyButton({ slug, productAvailable, variant = "hero" }: 
     try {
       const created = await apiClient.post<OrderCreatedResponse>("/api/orders", {
         productSlug: slug,
+        attribution: storedAttribution(),
       });
       setJustPurchased(true);
       timerRef.current = window.setTimeout(() => setJustPurchased(false), 1500);

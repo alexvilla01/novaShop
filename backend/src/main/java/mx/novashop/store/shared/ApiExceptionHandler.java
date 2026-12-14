@@ -63,9 +63,31 @@ public class ApiExceptionHandler {
         return body(HttpStatus.NOT_FOUND, "No encontrado", NOT_FOUND_MENSAJE);
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ProblemDetail> conflict(ConflictException ex) {
+        return body(HttpStatus.CONFLICT, ex.getTitle(), ex.getUserMessage());
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ResponseEntity<ProblemDetail> tooLarge(PayloadTooLargeException ex) {
+        return body(HttpStatus.CONTENT_TOO_LARGE, "Archivo demasiado grande", ex.getUserMessage());
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> uploadTooLarge(Exception ex) {
+        return body(HttpStatus.CONTENT_TOO_LARGE,
+            "Archivo demasiado grande", "El archivo supera el tamaño máximo de 10 MB.");
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<ProblemDetail> unavailableService(ServiceUnavailableException ex) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, "Servicio no disponible", ex.getUserMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> internal(Exception ex) {
-        LOGGER.error("Error interno en {}", ex.getMessage(), ex);
+        // Sin mensajes: los errores de base de datos pueden copiar nombre, teléfono o dirección (Ley 1581).
+        LOGGER.error("Error interno: {}", ex.getClass().getName(), LogSeguro.sinMensajes(ex));
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno", SERVICIO_INDISPONIBLE);
     }
 

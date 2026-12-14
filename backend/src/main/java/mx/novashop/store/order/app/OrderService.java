@@ -7,6 +7,7 @@ import mx.novashop.store.product.repo.ProductRepository;
 import mx.novashop.store.shared.ProductUnavailableException;
 import mx.novashop.store.shared.ResourceNotFoundException;
 import mx.novashop.store.wa.WaLinkGenerator;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,19 +30,26 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final WaLinkGenerator waLinkGenerator;
+    private final ApplicationEventPublisher events;
 
     public OrderService(
         ProductRepository productRepository,
         OrderRepository orderRepository,
-        WaLinkGenerator waLinkGenerator
+        WaLinkGenerator waLinkGenerator,
+        ApplicationEventPublisher events
     ) {
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.waLinkGenerator = waLinkGenerator;
+        this.events = events;
     }
 
+    /**
+     * Crea la orden y publica {@link OrderPlacedEvent} con la atribución de campaña (US6); el panel
+     * de control la procesa cuando la transacción se confirma.
+     */
     @Transactional
-    public OrderCreated createOrder(String productSlug) {
+    public OrderCreated createOrder(String productSlug, OrderAttribution attribution) {
         ProductEntity product = productRepository
             .findBySlugAndIsActiveTrue(productSlug)
             .orElseThrow(() -> new ResourceNotFoundException(NO_ENCONTRADO));
@@ -55,6 +63,8 @@ public class OrderService {
         order.setUnitPriceCents(product.getPriceCents());
         order.setQuantity(1);
         OrderEntity saved = orderRepository.save(order);
+        events.publishEvent(new OrderPlacedEvent(saved.getId(), product.getId(), product.getSlug(),
+            product.getName(), product.getPriceCents(), saved.getQuantity(), saved.getCreatedAt(), attribution));
 
         String whatsappUrl = waLinkGenerator.buildLink(
             product.getName(), product.getPriceCents(), product.getSlug());

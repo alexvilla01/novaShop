@@ -10,6 +10,9 @@ producto, permitiendo a los clientes explorar el catálogo y culminar la venta
 mediante un embudo automatizado en WhatsApp asistido por Inteligencia
 Artificial.
 
+**Mercado:** la operación es en Colombia. Moneda COP (sin decimales), formato
+`es-CO`, zona horaria `America/Bogota` y teléfonos con indicativo +57.
+
 ## 2. Stack Tecnológico (Reglas de Implementación)
 
 - **Frontend / UI:** React 19 con Vite y Tailwind CSS para los estilos.
@@ -24,6 +27,9 @@ Artificial.
   continua de compilación y despliegue.
 - **Automatización Comercial:** Evolution API (WhatsApp autohospedado)
   conectada a modelos de IA (Groq / OpenAI) para el cierre de ventas.
+- **Integraciones externas:** se permiten webhooks entrantes firmados
+  (verificación obligatoria de la firma) y lecturas a APIs de terceros
+  (Shopify, Meta) con credenciales solo en variables de entorno.
 
 ## 3. Reglas de Dominio y Lógica de Negocio
 
@@ -46,13 +52,28 @@ generar un payload estructurado hacia el canal de WhatsApp automatizado con IA.
 
 El administrador puede gestionar el catálogo de productos (crear, actualizar,
 eliminar, cambiar estado de stock propio vs dropshipping) y revisar los
-registros iniciales de órdenes en la base de datos.
+registros de órdenes. Además, en el panel de control puede confirmar pedidos
+por WhatsApp antes del despacho, importar estados logísticos (Dropi) y gasto
+publicitario (Meta), registrar costos, consultar reportes de rentabilidad y
+aceptar o descartar sugerencias de pauta. El sistema **nunca** ejecuta acciones
+en Shopify ni en Meta (crear, pausar o modificar productos, campañas o
+anuncios): esas acciones las realiza una persona, o un agente con su
+aprobación explícita, fuera de novaShop.
+
+### Canales de Venta
+
+- **Tienda propia:** storefront de novaShop para productos propios; la venta se
+  cierra por el embudo de WhatsApp.
+- **Dropshipping:** se vende en Shopify con Dropi; la venta se cierra en el
+  checkout de Shopify con pago contra entrega. novaShop recibe esos pedidos
+  para confirmarlos, seguirlos y medir su rentabilidad.
 
 ### Alcance del MVP (Restricción de Dominio)
 
-En esta primera versión se **excluyen explícitamente** el carrito de compras
-multi-producto complejo y las pasarelas de pago web transaccionales directas;
-toda la conversión se canaliza **exclusivamente** por el embudo de WhatsApp.
+Se **excluyen explícitamente** el carrito de compras multi-producto complejo y
+las pasarelas de pago web transaccionales propias de novaShop, en ambos
+canales. En la tienda propia toda la conversión se canaliza
+**exclusivamente** por el embudo de WhatsApp.
 
 ## 4. Estructura y Estilo de Código
 
@@ -92,3 +113,4 @@ toda la conversión se canaliza **exclusivamente** por el embudo de WhatsApp.
 |---------|------------|------------------|
 | 1.0.0   | 2026-11-03 | Aprobada (v1) |
 | 1.0.1   | 2026-11-04 | Enmienda: backend admite "Spring Boot 3.x o superior" (scaffold inicial con Boot 4.1.2) |
+| 1.1.0   | 2026-12-13 | Enmienda: mercado Colombia (COP, es-CO, +57); canales tienda propia (WhatsApp) y dropshipping (Shopify + Dropi, contra entrega); acciones del administrador del panel de control; integraciones externas firmadas y de solo lectura (feature 003) |
