@@ -7,6 +7,7 @@ import ImageCarousel from "../components/ImageCarousel";
 import ReviewsSection from "../components/ReviewsSection";
 import StickyBuyBar from "../components/StickyBuyBar";
 import { apiClient } from "../lib/apiClient";
+import { captureAttribution } from "../lib/attribution";
 import { formatMxn } from "../lib/format";
 import type { ProductDetail } from "../lib/types";
 
@@ -25,6 +26,11 @@ export default function LandingPage() {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Atribución de campaña (US6): el tráfico de anuncios llega a esta landing con utm_* y fbclid.
+  useEffect(() => {
+    captureAttribution();
+  }, []);
 
   useEffect(() => {
     let active = true;

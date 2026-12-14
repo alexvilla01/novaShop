@@ -54,7 +54,7 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 - [X] T012 [P] Añadir excepciones `ConflictException` (409) y `PayloadTooLargeException` (413) en `BE/shared/` y su manejo `problem+json` en `BE/shared/ApiExceptionHandler.java`
 - [X] T013 [P] Añadir `formatCop` (`Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 })`) y `formatFechaBogota` en `FE/lib/format.ts` con prueba `FE/lib/__tests__/formatCop.test.ts`
 - [X] T014 [P] Crear `FE/admin/ops/opsApi.ts` con tipos de contracts/api.md (`PedidoResumen`, `PedidoDetalle`, `ResumenImportacion`, `FilaReporte`, `Sugerencia`, `Umbrales`) y helpers fetch con manejo de 401 → login, reutilizando `FE/lib/apiClient.ts`
-- [X] T015 Añadir enlaces de navegación (Confirmar, Despacho, Rentabilidad, Revisión, Importar, Costos) en `FE/admin/AdminLayout.tsx` y rutas lazy `confirmar`, `despacho`, `rentabilidad`, `revision`, `importar`, `costos` dentro de `/admin/*` en `FE/app/main.tsx` (páginas vacías placeholder en `FE/admin/ops/`) _(Nota: por ahora solo Confirmar, Despacho y Rentabilidad; Importar y Costos se añadieron con US3–US4; Revisión llega con US5.)_
+- [X] T015 Añadir enlaces de navegación (Confirmar, Despacho, Rentabilidad, Revisión, Importar, Costos) en `FE/admin/AdminLayout.tsx` y rutas lazy `confirmar`, `despacho`, `rentabilidad`, `revision`, `importar`, `costos` dentro de `/admin/*` en `FE/app/main.tsx` (páginas vacías placeholder en `FE/admin/ops/`) _(Nota: por ahora solo Confirmar, Despacho y Rentabilidad; Importar y Costos se añadieron con US3–US4 y Revisión con US5.)_
 
 **Checkpoint**: migración aplica en Postgres y H2; `./mvnw test` y `npm run test` en verde; el admin muestra la nueva navegación.
 
@@ -170,15 +170,15 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 
 ### Tests for User Story 5
 
-- [ ] T052 [P] [US5] Prueba en `BT/ops/RevisionServiceTest.java`: reglas de research R-009 (gasto < mínimo → `DATOS_INSUFICIENTES`; ROAS real < mínimo o CPA > máximo → `PAUSAR`; ROAS ≥ escalar → `ESCALAR`; resto `MANTENER`), ROAS estimado con tasa de entrega histórica separada del real, recalcular no pisa sugerencias decididas, decisión doble → 409, `PUT` umbrales con `roasEscalar ≤ roasMinimo` → 400
+- [X] T052 [P] [US5] Prueba en `BT/ops/RevisionServiceTest.java`: reglas de research R-009 (gasto < mínimo → `DATOS_INSUFICIENTES`; ROAS real < mínimo o CPA > máximo → `PAUSAR`; ROAS ≥ escalar → `ESCALAR`; resto `MANTENER`), ROAS estimado con tasa de entrega histórica separada del real, recalcular no pisa sugerencias decididas, decisión doble → 409, `PUT` umbrales con `roasEscalar ≤ roasMinimo` → 400
 
 ### Implementation for User Story 5
 
-- [ ] T053 [P] [US5] Crear `BE/ops/revision/UmbralRevisionEntity.java`, `SugerenciaEntity.java` y repositorios
-- [ ] T054 [US5] Implementar `BE/ops/revision/RevisionService.java` (reutiliza `ReporteService` por anuncio en la ventana configurada; texto `motivo` legible con cifras en COP)
-- [ ] T055 [US5] Implementar `BE/ops/revision/RevisionScheduler.java` (`@Scheduled(cron = "0 0 6 * * *", zone = "America/Bogota")`)
-- [ ] T056 [US5] Implementar `BE/ops/revision/RevisionController.java`: `GET /api/admin/ops/revision`, `POST …/recalcular`, `POST …/sugerencias/{id}/decision`, `GET/PUT …/umbrales`
-- [ ] T057 [US5] Construir `FE/admin/ops/RevisionPage.tsx`: tarjetas por sugerencia agrupadas por tipo, cifras de soporte (real vs. estimado), botones Aceptar/Descartar, editor de umbrales y aviso fijo "El panel no pausa ni modifica anuncios en Meta"
+- [X] T053 [P] [US5] Crear `BE/ops/revision/UmbralRevisionEntity.java`, `SugerenciaEntity.java` y repositorios
+- [X] T054 [US5] Implementar `BE/ops/revision/RevisionService.java` (reutiliza `ReporteService` por anuncio en la ventana configurada; texto `motivo` legible con cifras en COP) _(Nota: la ventana son los N días completos antes de hoy; el ROAS estimado suma al ingreso entregado el valor de los pedidos confirmados sin entregar por la tasa de entrega esperada, y la regla decide con ese ROAS. El real se guarda aparte. Migración `V4` añade `sugerencia.generada_en`.)_
+- [X] T055 [US5] Implementar `BE/ops/revision/RevisionScheduler.java` (`@Scheduled(cron = "0 0 6 * * *", zone = "America/Bogota")`)
+- [X] T056 [US5] Implementar `BE/ops/revision/RevisionController.java`: `GET /api/admin/ops/revision`, `POST …/recalcular`, `POST …/sugerencias/{id}/decision`, `GET/PUT …/umbrales`
+- [X] T057 [US5] Construir `FE/admin/ops/RevisionPage.tsx`: tarjetas por sugerencia agrupadas por tipo, cifras de soporte (real vs. estimado), botones Aceptar/Descartar, editor de umbrales y aviso fijo "El panel no pausa ni modifica anuncios en Meta"
 
 **Checkpoint**: revisión lista cada mañana; ninguna acción sale del panel (FR-023).
 
@@ -192,14 +192,14 @@ description: "Task list for feature 003 - Panel de Control de Dropshipping (Colo
 
 ### Tests for User Story 6
 
-- [ ] T058 [P] [US6] Ampliar `BT/order/OrderContractTest.java`: `POST /api/orders` acepta `attribution` opcional (campos ≤ 255, ignora desconocidos) y sigue respondiendo igual sin él; se crea `pedido` canal `TIENDA_PROPIA` con `externo_id = orden.id`, `numero = NS-{id}`, estado `NO_REQUIERE` y montos convertidos de centavos a pesos
-- [ ] T059 [P] [US6] Prueba Vitest `FE/lib/__tests__/attribution.test.ts`: captura `utm_*`/`fbclid` de la URL, persiste en `sessionStorage`, no sobrescribe con una URL sin parámetros
+- [X] T058 [P] [US6] Ampliar `BT/order/OrderContractTest.java`: `POST /api/orders` acepta `attribution` opcional (campos ≤ 255, ignora desconocidos) y sigue respondiendo igual sin él; se crea `pedido` canal `TIENDA_PROPIA` con `externo_id = orden.id`, `numero = NS-{id}`, estado `NO_REQUIERE` y montos convertidos de centavos a pesos _(Nota: el contrato HTTP se prueba en `OrderContractTest`, la publicación del evento en `OrderServiceEventTest` y el pedido espejo en `ArranqueAplicacionTest` con el contexto completo.)_
+- [X] T059 [P] [US6] Prueba Vitest `FE/lib/__tests__/attribution.test.ts`: captura `utm_*`/`fbclid` de la URL, persiste en `sessionStorage`, no sobrescribe con una URL sin parámetros
 
 ### Implementation for User Story 6
 
-- [ ] T060 [US6] Añadir `attribution` opcional al request de `BE/order/api/OrderController.java` y publicar `OrderPlacedEvent` (record con id de orden, producto, precio, cantidad y atribución) desde `BE/order/app/OrderService.java` tras guardar
-- [ ] T061 [US6] Implementar `BE/ops/pedido/app/TiendaPropiaListener.java` (`@TransactionalEventListener` → `PedidoUpsertService` canal `TIENDA_PROPIA`)
-- [ ] T062 [P] [US6] Implementar `FE/lib/attribution.ts` y enviarlo desde `FE/components/BuyButton.tsx` en `POST /api/orders`; inicializar la captura en `FE/pages/LandingPage.tsx`
+- [X] T060 [US6] Añadir `attribution` opcional al request de `BE/order/api/OrderController.java` y publicar `OrderPlacedEvent` (record con id de orden, producto, precio, cantidad y atribución) desde `BE/order/app/OrderService.java` tras guardar
+- [X] T061 [US6] Implementar `BE/ops/pedido/app/TiendaPropiaListener.java` (`@TransactionalEventListener` → `PedidoUpsertService` canal `TIENDA_PROPIA`) _(Nota: corre tras confirmar la orden en una transacción nueva y registra el error sin afectar la compra. La clave de costo es `tienda:{slug}`. Despacho solo lista pedidos de Shopify: la orden de la tienda propia es preliminar hasta cerrar por WhatsApp.)_
+- [X] T062 [P] [US6] Implementar `FE/lib/attribution.ts` y enviarlo desde `FE/components/BuyButton.tsx` en `POST /api/orders`; inicializar la captura en `FE/pages/LandingPage.tsx`
 
 **Checkpoint**: el reporte filtra por canal y el total general suma ambos canales.
 

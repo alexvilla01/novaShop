@@ -174,6 +174,49 @@ export interface ParametrosCostoRespuesta {
 
 export type NuevosParametros = Omit<ParametrosCosto, "id">;
 
+export type TipoSugerencia = "PAUSAR" | "MANTENER" | "ESCALAR" | "DATOS_INSUFICIENTES";
+export type DecisionSugerencia = "PENDIENTE" | "ACEPTADA" | "DESCARTADA";
+
+export interface UmbralesRevision {
+  roasMinimo: number;
+  roasEscalar: number;
+  cpaMaximoCop: number | null;
+  gastoMinimoCop: number;
+  ventanaDias: number;
+  tasaEntregaEsperada: number | null;
+  actualizadoPor?: string | null;
+  actualizadoEn?: string | null;
+}
+
+export interface Sugerencia {
+  id: number;
+  anuncioId: string;
+  anuncioNombre: string;
+  campanaNombre: string | null;
+  tipo: TipoSugerencia;
+  gastoCop: number;
+  pedidos: number;
+  confirmados: number;
+  entregados: number;
+  devueltos: number;
+  enCurso: number;
+  ingresoEntregadoCop: number;
+  roasReal: number | null;
+  roasEstimado: number | null;
+  cpaEntregadoCop: number | null;
+  motivo: string;
+  decision: DecisionSugerencia;
+  decididoPor: string | null;
+  decididoEn: string | null;
+}
+
+export interface RevisionDiaria {
+  fecha: string;
+  generadaEn: string | null;
+  umbrales: UmbralesRevision;
+  sugerencias: Sugerencia[];
+}
+
 export const MOTIVOS_CANCELACION: { valor: MotivoCancelacion; etiqueta: string }[] = [
   { valor: "NO_LO_PIDIO", etiqueta: "No lo pidió" },
   { valor: "CAMBIO_OPINION", etiqueta: "Cambió de opinión" },
@@ -254,4 +297,13 @@ export const opsApi = {
 
   crearParametros: (body: NuevosParametros) =>
     apiClient.post<ParametrosCosto>(`${BASE}/costos/parametros`, body),
+
+  revision: (fecha?: string) => apiClient.get<RevisionDiaria>(`${BASE}/revision${query({ fecha })}`),
+
+  recalcularRevision: () => apiClient.post<RevisionDiaria>(`${BASE}/revision/recalcular`, {}),
+
+  decidirSugerencia: (id: number, decision: "ACEPTADA" | "DESCARTADA") =>
+    apiClient.post<Sugerencia>(`${BASE}/revision/sugerencias/${id}/decision`, { decision }),
+
+  guardarUmbrales: (body: UmbralesRevision) => apiClient.put<UmbralesRevision>(`${BASE}/revision/umbrales`, body),
 };

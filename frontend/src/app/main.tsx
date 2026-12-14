@@ -19,6 +19,7 @@ const DespachoPage = lazy(() => import("../admin/ops/DespachoPage"));
 const RentabilidadPage = lazy(() => import("../admin/ops/RentabilidadPage"));
 const ImportarPage = lazy(() => import("../admin/ops/ImportarPage"));
 const CostosPage = lazy(() => import("../admin/ops/CostosPage"));
+const RevisionPage = lazy(() => import("../admin/ops/RevisionPage"));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -55,6 +56,7 @@ createRoot(document.getElementById("root")!).render(
                     <Route path="rentabilidad" element={<RentabilidadPage />} />
                     <Route path="importar" element={<ImportarPage />} />
                     <Route path="costos" element={<CostosPage />} />
+                    <Route path="revision" element={<RevisionPage />} />
                   </Routes>
                   </Suspense>
                 </AdminLayout>

@@ -11,7 +11,7 @@ export default function DespachoPage() {
 
   const cargar = useCallback(() => {
     Promise.all([
-      opsApi.pedidos({ estadoConfirmacion: "LISTO_DESPACHO", size: 200 }),
+      opsApi.pedidos({ estadoConfirmacion: "LISTO_DESPACHO", canal: "SHOPIFY", size: 200 }),
       opsApi.pedidos({ estadoLogistico: "NOVEDAD", size: 200 }),
     ])
       .then(([l, n]) => {

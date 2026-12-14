@@ -88,10 +88,10 @@ Request: `{ "productSlug": "…", "attribution"?: { "utmSource"?, "utmMedium"?, 
 
 ### Revisión diaria
 
-**GET /api/admin/ops/revision?fecha=YYYY-MM-DD** (def. hoy) → `{ fecha, generadaEn, umbrales, sugerencias: [ { id, anuncioId, anuncioNombre, campanaNombre, tipo, gastoCop, pedidos, entregados, devueltos, enCurso, roasReal, roasEstimado, cpaEntregadoCop, motivo, decision, decididoPor, decididoEn } ] }`
+**GET /api/admin/ops/revision?fecha=YYYY-MM-DD** (def. hoy) → `{ fecha, generadaEn (null si no se ha calculado), umbrales, sugerencias: [ { id, anuncioId, anuncioNombre, campanaNombre, tipo, gastoCop, pedidos, confirmados, entregados, devueltos, enCurso, ingresoEntregadoCop, roasReal, roasEstimado, cpaEntregadoCop, motivo, decision, decididoPor, decididoEn } ] }`, ordenadas Pausar, Escalar, Mantener, Datos insuficientes y por gasto
 **POST /api/admin/ops/revision/recalcular** → 200 con la revisión de hoy (no toca sugerencias ya decididas).
-**POST /api/admin/ops/revision/sugerencias/{id}/decision** `{ "decision": "ACEPTADA" | "DESCARTADA" }` → 200. 409 si ya fue decidida.
-**GET / PUT /api/admin/ops/revision/umbrales** → umbrales actuales / actualizar (400 si `roasEscalar ≤ roasMinimo`).
+**POST /api/admin/ops/revision/sugerencias/{id}/decision** `{ "decision": "ACEPTADA" | "DESCARTADA" }` → 200 con la sugerencia. 409 si ya fue decidida, 404 si no existe.
+**GET / PUT /api/admin/ops/revision/umbrales** `{ roasMinimo, roasEscalar, cpaMaximoCop?, gastoMinimoCop, ventanaDias (1–30), tasaEntregaEsperada? (0–100 %; vacío = histórico de 30 días) }` → umbrales actuales / actualizados. 400 si `roasEscalar ≤ roasMinimo` o un valor está fuera de rango.
 
 ## Configuración nueva (variables de entorno)
 

@@ -97,10 +97,10 @@ Fila vigente por fecha (FR-013): `id`, `vigente_desde` (DATE, único), `comision
 `webhook_id` (VARCHAR(80) PK), `topic`, `recibido_en`, `payload` (TEXT, purgado a los 30 días, R-010). Dedupe de reintentos de Shopify.
 
 ### umbral_revision
-Fila única editable (FR-021): `roas_minimo` (NUMERIC(6,2), def. 1.5), `roas_escalar` (def. 3.0), `cpa_maximo_cop` (BIGINT NULL), `gasto_minimo_cop` (def. 50 000), `ventana_dias` (def. 3), `tasa_entrega_esperada` (NUMERIC(5,2) NULL = usar histórico 30 días), `actualizado_por`, `actualizado_en`.
+Fila única editable (FR-021): `roas_minimo` (NUMERIC(6,2), def. 1.5), `roas_escalar` (def. 3.0), `cpa_maximo_cop` (BIGINT NULL), `gasto_minimo_cop` (def. 50 000), `ventana_dias` (def. 3), `tasa_entrega_esperada` (NUMERIC(5,2), porcentaje 0–100; NULL = usar histórico 30 días), `actualizado_por`, `actualizado_en`.
 
 ### sugerencia
-`id`, `fecha` (DATE), `anuncio_id`, `tipo` (`PAUSAR` \| `MANTENER` \| `ESCALAR` \| `DATOS_INSUFICIENTES`), `gasto_cop`, `pedidos`, `confirmados`, `entregados`, `devueltos`, `en_curso`, `ingreso_entregado_cop`, `roas_real`, `roas_estimado`, `cpa_entregado_cop`, `motivo` (texto legible), `decision` (`PENDIENTE` \| `ACEPTADA` \| `DESCARTADA`), `decidido_por`, `decidido_en`. Único `(fecha, anuncio_id)`; recalcular el mismo día reemplaza solo si `decision = PENDIENTE`.
+`id`, `fecha` (DATE), `anuncio_id`, `tipo` (`PAUSAR` \| `MANTENER` \| `ESCALAR` \| `DATOS_INSUFICIENTES`), `gasto_cop`, `pedidos`, `confirmados`, `entregados`, `devueltos`, `en_curso`, `ingreso_entregado_cop`, `roas_real`, `roas_estimado`, `cpa_entregado_cop`, `motivo` (texto legible), `decision` (`PENDIENTE` \| `ACEPTADA` \| `DESCARTADA`), `decidido_por`, `decidido_en`, `generada_en` (V4). Único `(fecha, anuncio_id)`; recalcular el mismo día reemplaza solo si `decision = PENDIENTE`.
 
 ## Máquinas de estado
 

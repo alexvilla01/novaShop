@@ -171,7 +171,7 @@ test.describe("Panel de control - rentabilidad", () => {
   });
 });
 
-test.describe("Panel de control - importar y costos", () => {
+test.describe("Panel de control - importar, costos y revisión", () => {
   test("importar el archivo de Dropi muestra el resumen con filas para revisar y el historial", async ({ page }) => {
     await sesion(page);
     const historial: unknown[] = [];
@@ -328,5 +328,93 @@ test.describe("Panel de control - importar y costos", () => {
       fleteDevolucionDefectoCop: 9000,
     });
     await expect(page.getByRole("cell", { name: "2026-12-15" })).toBeVisible();
+  });
+
+  test("revisión diaria: aviso fijo, grupos por tipo, aceptar y guardar umbrales", async ({ page }) => {
+    await sesion(page);
+    const umbrales = {
+      roasMinimo: 1.5,
+      roasEscalar: 3,
+      cpaMaximoCop: null,
+      gastoMinimoCop: 50000,
+      ventanaDias: 3,
+      tasaEntregaEsperada: null,
+      actualizadoPor: null,
+      actualizadoEn: null,
+    };
+    const sugerencia = (over: Record<string, unknown>) => ({
+      id: 1,
+      anuncioId: "A1",
+      anuncioNombre: "Video que no vende",
+      campanaNombre: "Masajeador frío",
+      tipo: "PAUSAR",
+      gastoCop: 100000,
+      pedidos: 1,
+      confirmados: 1,
+      entregados: 1,
+      devueltos: 0,
+      enCurso: 0,
+      ingresoEntregadoCop: 89900,
+      roasReal: 0.9,
+      roasEstimado: 0.9,
+      cpaEntregadoCop: 100000,
+      motivo: "ROAS estimado 0,90 (real 0,90) por debajo del mínimo 1,50 con $100.000 de gasto en los últimos 3 días.",
+      decision: "PENDIENTE",
+      decididoPor: null,
+      decididoEn: null,
+      ...over,
+    });
+    const revision = {
+      fecha: "2026-12-10",
+      generadaEn: "2026-12-10T11:00:00Z",
+      umbrales,
+      sugerencias: [
+        sugerencia({}),
+        sugerencia({ id: 2, anuncioId: "A2", anuncioNombre: "Carrusel ganador", tipo: "ESCALAR", roasEstimado: 4.33 }),
+      ],
+    };
+    let decision: unknown = null;
+    let umbralesEnviados: Record<string, unknown> | null = null;
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/revision",
+      (route) => route.fulfill(json(revision)),
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/revision/sugerencias/1/decision",
+      (route) => {
+        decision = route.request().postDataJSON();
+        return route.fulfill(json(sugerencia({ decision: "ACEPTADA", decididoPor: "laura", decididoEn: "2026-12-10T12:00:00Z" })));
+      },
+    );
+    await page.route(
+      (url) => url.pathname === "/api/admin/ops/revision/umbrales",
+      (route) => {
+        umbralesEnviados = route.request().postDataJSON();
+        return route.fulfill(json({ ...umbrales, ...umbralesEnviados, actualizadoPor: "laura" }));
+      },
+    );
+
+    await page.goto("/admin/revision");
+    await expect(page.getByText("El panel no pausa ni modifica anuncios en Meta.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pausar (1)" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Escalar (1)" })).toBeVisible();
+    await expect(page.getByText("4,33")).toBeVisible();
+
+    await page.getByRole("button", { name: "Aceptar sugerencia para Video que no vende" }).click();
+    await expect(page.getByText(/Aceptada por laura/)).toBeVisible();
+    expect(decision).toEqual({ decision: "ACEPTADA" });
+
+    await page.getByLabel("CPA máximo (COP)").fill("40000");
+    await page.getByLabel("Tasa de entrega esperada (%)").fill("70");
+    await page.getByRole("button", { name: "Guardar umbrales" }).click();
+    await expect(page.getByText("Umbrales guardados.", { exact: false })).toBeVisible();
+    expect(umbralesEnviados).toEqual({
+      roasMinimo: 1.5,
+      roasEscalar: 3,
+      cpaMaximoCop: 40000,
+      gastoMinimoCop: 50000,
+      ventanaDias: 3,
+      tasaEntregaEsperada: 70,
+    });
   });
 });
